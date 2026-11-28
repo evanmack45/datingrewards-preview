@@ -43,7 +43,7 @@ const html = `<!doctype html>
 <meta property="og:image" content="${SITE}og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A five-by-five grid of empty rounded squares in pink, lime and yellow with some daubed, a big star in the centre square and a bingo dauber.">
+<meta property="og:image:alt" content="Dating Rewards logo and the headline Dating App Bingo above three fanned bingo cards with SWIPE headers, yellow daubs and a pink heart in the free square, on a blue background.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#1f3fd0">
 <link rel="preload" href="fonts/bagel.woff2" as="font" type="font/woff2" crossorigin>
@@ -52,11 +52,16 @@ const html = `<!doctype html>
 <link rel="preload" as="image" type="image/webp" href="img/hero-1280.webp" imagesrcset="img/hero-960.webp 960w, img/hero-1280.webp 1280w, img/hero-1600.webp 1600w" imagesizes="(min-width: 960px) 560px, calc(100vw - 24px)" media="(min-width: 960px)">
 <link rel="stylesheet" href="style.css">
 ${ldTag}
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff3d7f'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="apple-touch-icon-180.png">
+<link rel="manifest" href="site.webmanifest">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="./">Dating Rewards</a>
+  <a class="brand" href="./"><img src="img/lockup-on-blue.svg" width="186" height="30" alt="Dating Rewards"></a>
   <a class="toplink" href="#about">How it works</a>
 </header>
 <main class="play" id="play" data-seed="${DEFAULT_SEED}">
@@ -137,14 +142,20 @@ const printHTML = `<!doctype html>
 <meta property="og:image" content="${SITE}og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dating Rewards logo and the headline Dating App Bingo above three fanned bingo cards with SWIPE headers, yellow daubs and a pink heart in the free square, on a blue background.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="../style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23ff3d7f'/%3E%3C/svg%3E">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="../favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="../apple-touch-icon-180.png">
+<link rel="manifest" href="../site.webmanifest">
 <script type="application/ld+json">${JSON.stringify(PRINT_LD).replace(/</g, '\\u003c')}</script>
 </head>
 <body class="print-page">
 <header class="top no-print">
-  <a class="brand" href="../">Dating Rewards</a>
+  <a class="brand" href="../"><img src="../img/lockup-on-blue.svg" width="186" height="30" alt="Dating Rewards"></a>
   <a class="toplink" href="../">Play on the site</a>
 </header>
 <main class="print-main">
@@ -177,6 +188,7 @@ for (const f of ['style.css', 'app.js', 'logic.js']) copyFileSync(join(here, 'sr
 mkdirSync(join(out, 'img'), { recursive: true });
 for (const f of readdirSync(join(here, 'src/img'))) copyFileSync(join(here, 'src/img', f), join(out, 'img', f));
 copyFileSync(join(here, 'src/img/og.jpg'), join(out, 'og.jpg'));
+for (const f of readdirSync(join(here, 'src/brand'))) copyFileSync(join(here, 'src/brand', f), join(out, f));
 for (const f of readdirSync(join(here, 'src/fonts'))) copyFileSync(join(here, 'src/fonts', f), join(out, 'fonts', f));
 writeFileSync(join(out, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
 writeFileSync(join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}</loc></url><url><loc>${PRINT}</loc></url></urlset>\n`);

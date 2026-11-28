@@ -17,7 +17,9 @@ p, li { text-wrap: pretty; }
 a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 
 .top { display: flex; justify-content: space-between; align-items: center; max-width: 1180px; margin: 0 auto; padding: 16px 20px; }
-.brand { font: 400 22px/1 var(--display); text-decoration: none; letter-spacing: .01em; padding: 10px 0; }
+.brand { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; }
+.brand img { display: block; height: 30px; width: auto; }
+@media (min-width: 700px) { .brand img { height: 36px; } }
 .toplink { font-weight: 600; padding: 12px 0; }
 
 .play { max-width: 1180px; margin: 0 auto; padding: 0 12px 40px; display: grid; gap: 20px; }
@@ -100,7 +102,7 @@ h1 { font: 400 clamp(44px, 12.5vw, 112px)/.92 var(--display); margin: 6px 0 26px
 .all li { break-inside: avoid; margin-bottom: 6px; }
 .foot { max-width: 1180px; margin: 0 auto; padding: 18px 20px 40px; font-size: 15px; }
 .foot p { margin: 0 0 8px; }
-.foot a { display: inline-block; padding: 8px 0; font-weight: 700; }
+.foot a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
 
 /* phone: the prize booth runs edge to edge and 340px tall so it fills 0.40 of the 390x844 first screen */
@@ -147,3 +149,5 @@ h1 { font: 400 clamp(44px, 12.5vw, 112px)/.92 var(--display); margin: 6px 0 26px
   .print-card .letters span { font-size: 28px; }
   .print-card .cell { padding: 6px 4px; font-size: 12px; aspect-ratio: 1 / 0.72; }
 }
+
+.print-link a { display: inline-flex; align-items: center; min-height: 48px; }
