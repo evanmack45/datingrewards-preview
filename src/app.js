@@ -36,7 +36,7 @@ function render({ celebrate = false } = {}) {
   const status = $('#status');
   if (k === 0) {
     const c = closest(marks);
-    status.textContent = n === 0 ? 'Nothing marked yet. The middle is free.' : `${n} marked. ${c.need} more in the ${lineName(c.line)} for bingo.`;
+    status.textContent = n === 0 ? 'Nothing marked yet.' : `${n} marked. ${c.need} more in the ${lineName(c.line)} for bingo.`;
   } else if (n === CELLS - 1) status.textContent = 'Blackout. You have seen it all.';
   else status.textContent = `Bingo! ${k} ${k === 1 ? 'line' : 'lines'} so far.`;
   const r = reward(data.rewards, n === CELLS - 1 ? 12 : k);
