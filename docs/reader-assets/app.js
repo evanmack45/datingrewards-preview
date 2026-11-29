@@ -62,7 +62,7 @@ function render(focusHeading = false) {
   } else if (pagePath() === '/collection') {
     document.title = 'The collection · Things I Got to Keep';
     const finished = history.state?.finished === true;
-    reader.innerHTML = collection(cards, finished ? 'You’ve seen all three cards' : 'The collection',
+    reader.innerHTML = collection(cards, finished ? 'You’ve seen every card' : 'The collection',
       `<div class="controls">${finished ? `<button class="primary" data-action="restart">${icon('turn')} Read them again</button>` : ''}
       <a href="/leave-a-card">Write your own</a></div>${siteNoteHtml}`);
   }

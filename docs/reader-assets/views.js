@@ -1,4 +1,4 @@
-import { demonstration } from './demonstrations.js';
+import { demonstration, textMark } from './demonstrations.js';
 
 // Markup shared by the server render (site.ts) and the browser reader (app.js).
 export const escape = value => String(value).replace(/[&<>"']/g, ch => ({
@@ -14,15 +14,29 @@ const wave = '<svg class="wave" aria-hidden="true" viewBox="0 0 120 40" fill="no
 
 function tileArt(card) {
   if (card.image) return `<img src="/media/${escape(card.image)}" alt="" loading="lazy" decoding="async">`;
-  return wave;
+  if (card.media === 'audio') return wave;
+  return `<span class="tile-text">${textMark}</span>`;
+}
+
+const badge = card => card.label ? `<span class="badge">${escape(card.label)}</span>` : '';
+// The source line, unless the badge already says the same thing.
+const sourceText = card => card.source === card.label ? '' : card.source;
+
+/** Steps on the back: "Set the bowl. Put an empty bowl…" reads as a bold first sentence, then the rest. */
+function steps(card) {
+  if (!card.steps?.length) return '';
+  return `<ol class="steps">${card.steps.map(step => {
+    const [, lead, rest] = step.match(/^(.+?[.!?])\s+(.*)$/) || [, '', step];
+    return `<li>${lead ? `<b>${escape(lead)}</b> ` : ''}${escape(rest)}</li>`;
+  }).join('')}</ol>`;
 }
 
 /** One small paper card that links to a keep. */
 export function tile(card) {
   return `<li><a class="tile" href="/keeps/${escape(card.slug)}"><span class="tile-art">${tileArt(card)}</span>
-    <span class="context">${escape(card.context)}</span>
+    <span class="tile-meta"><span class="context">${escape(card.context)}</span>${badge(card)}</span>
     <h3>${escape(card.title)}</h3>
-    <span class="tile-source">${escape(card.source)}</span></a></li>`;
+    ${sourceText(card) ? `<span class="tile-source">${escape(sourceText(card))}</span>` : ''}</a></li>`;
 }
 
 /** The whole collection as a grid of small cards. */
@@ -46,29 +60,33 @@ export function icon(name) {
  * reader redraws the same markup, so crawlers and no-JS readers get real HTML.
  */
 export function cardArticle(card, { share = false, seen = '' } = {}) {
-  return `<article class="paper" aria-labelledby="card-title">
+  return `<article class="paper${!card.media || card.media === 'text' ? ' text-card' : ''}" aria-labelledby="card-title">
     <div class="card-content">
-      <div class="card-top"><span class="context">${escape(card.context)}</span><span class="face-label">Front</span></div>
+      <div class="card-top"><span class="card-meta"><span class="context">${escape(card.context)}</span>${badge(card)}</span><span class="face-label">Front</span></div>
       <h2 id="card-title" tabindex="-1">${escape(card.title)}</h2>
       <div class="faces">
-        <div class="front"><p class="intro">${escape(card.intro)}</p>${demonstration(card)}</div>
-        <div class="reverse concealed" aria-hidden="true"><blockquote>“${escape(card.reverse)}”</blockquote></div>
+        <div class="front" id="card-front"><p class="intro">${escape(card.intro)}</p>${demonstration(card)}</div>
+        <div class="reverse concealed${card.steps?.length ? ' has-steps' : ''}" id="card-back">${steps(card)}<blockquote>“${escape(card.reverse)}”</blockquote></div>
       </div>
     </div>
     <div class="controls">
+      <a class="primary nojs-turn" href="#card-back">${icon('turn')}<span>Turn card over</span></a>
+      <a class="primary nojs-front" href="#card-front">${icon('turn')}<span>Show front</span></a>
       <button class="primary" data-action="turn">${icon('turn')}<span>Turn card over</span></button>
       <button data-action="${share ? 'share' : 'copy-link'}">${icon('send')} <span>${share ? 'Share card' : 'Copy link'}</span></button>
       <button data-action="next">Another card ${icon('next')}</button>
     </div>
-    <footer><span>${escape(card.source)}</span><span class="index">${escape(seen)}</span></footer>
+    <footer><span>${escape(sourceText(card))}</span><span class="index">${escape(seen)}</span></footer>
     </article>`;
 }
 
 const pencil = '<svg class="wave" aria-hidden="true" viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M38 30l34-22 8 8-34 22H38z"/><path d="M66 12l8 8"/><path d="M30 34h60" stroke-width="2"/></svg>';
 
 /** "More keeps": the other cards plus a way to write your own, shown under a card. */
-export function moreKeeps(cards, current) {
-  const others = cards.filter(card => card.slug !== current.slug);
+export function moreKeeps(cards, current, count = 2) {
+  // The next two cards after this one (plus Write your own makes a row of three), wrapping around, so a long collection still shows a short strip.
+  const start = cards.findIndex(card => card.slug === current.slug);
+  const others = cards.slice(start + 1).concat(cards.slice(0, Math.max(start, 0))).slice(0, count);
   return `<section class="more" aria-label="More keeps"><h2>More keeps</h2>
     <ul class="tiles">${others.map(tile).join('')}
     <li class="write-tile"><a class="tile" href="/leave-a-card"><span class="tile-art">${pencil}</span>

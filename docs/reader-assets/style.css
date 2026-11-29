@@ -99,25 +99,32 @@ h1 a { color: inherit; text-decoration: none; }
 /* Collection: a responsive grid of small paper cards (the auto-fill/minmax "RAM" pattern). */
 .collection > h2 { text-align: center; margin: 0 0 18px; }
 .tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); }
+.tiles > li { min-width: 0; }
 .tile { display: flex; height: 100%; color: var(--ink); text-decoration: none; flex-direction: column; gap: 6px; background: var(--paper); border: 1px solid #bdbdaf; padding: 10px 10px 12px; box-shadow: 3px 4px 0 #d9d8cb; transition: transform .15s; }
 .tile:hover { transform: translateY(-2px); }
 .tile-art { display: grid; place-items: center; aspect-ratio: 3 / 2; overflow: hidden; background: #f3f1e6; border: 1px solid var(--line); color: var(--green); }
 .tile-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tile-art .wave { width: 62%; }
-.tile .context { font-size: 12px; letter-spacing: .08em; white-space: nowrap; }
+.tile .context { font-size: 12px; letter-spacing: .08em; white-space: normal; overflow-wrap: anywhere; }
 .tile h3 { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -.03em; line-height: 1.15; }
 .tile:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .tile-source { margin-top: auto; font-size: 12px; font-style: italic; color: var(--muted); line-height: 1.4; }
 .collection .controls { justify-content: center; }
 .collection .controls a { min-height: 48px; grid-column: 1 / -1; }
-@media (max-width: 550px) { .tiles { grid-template-columns: 1fr 1fr; gap: 10px; } .tile h3 { font-size: 19px; } }
+@media (max-width: 550px) { .tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; } .tile { padding: 8px 8px 10px; } .tile .context { letter-spacing: .03em; } .tile h3 { font-size: 19px; } }
 @media (max-width: 340px) { .tiles { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }
 
-/* Without JavaScript the server-written card stays readable: both faces show, the buttons hide. */
+/* Without JavaScript the card still turns: a link to #card-back shows the back, a link to #card-front shows the front.
+   The buttons need JavaScript, so they hide. Both faces stay in the HTML for crawlers and readers. */
 html:not(.js) .controls button, html:not(.js) .face-label { display: none; }
-html:not(.js) .front, html:not(.js) .reverse { grid-area: auto; }
-html:not(.js) .concealed { visibility: visible; }
+.controls .nojs-turn, .controls .nojs-front, html:not(.js) .paper:has(#card-back:target) .controls .nojs-turn { display: none; }
+html:not(.js) .controls .nojs-turn, html:not(.js) .paper:has(#card-back:target) .controls .nojs-front { display: inline-flex; }
+.controls a svg { width: 17px; height: 17px; flex: none; }
+.controls a.primary:hover { background: #163b28; }
+html:not(.js) #card-back:target { visibility: visible; pointer-events: auto; }
+html:not(.js) .faces:has(#card-back:target) .front { visibility: hidden; }
+#card-back, #card-front { scroll-margin-top: 120px; }
 .prompt ol { margin: 14px 0; padding-left: 22px; line-height: 1.5; font-size: 18px; }
 
 /* More keeps: the other cards under the one being read. */
@@ -128,3 +135,23 @@ html:not(.js) .concealed { visibility: visible; }
 
 /* Site note: one quiet line under the collection and under More keeps. */
 .site-note { margin: 22px auto 0; max-width: 34em; text-align: center; color: var(--muted); font: italic 13px/1.5 Georgia, 'Times New Roman', serif; }
+
+/* Example label and text-only cards */
+.card-meta, .tile-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.badge { font: 600 12px/1 ui-monospace, 'Courier New', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border: 1px solid #a9ab9c; border-radius: 3px; padding: 4px 6px 3px; white-space: nowrap; }
+.text-card .intro { font-size: clamp(22px, 3vw, 27px); line-height: 1.38; letter-spacing: -.01em; margin-bottom: 18px; }
+.textmark { border-top: 1px solid var(--line); padding: 18px 0 4px; color: var(--green); display: flex; justify-content: center; }
+.textmark .mark { width: 156px; height: 31px; }
+.tile-text { display: grid; place-items: center; width: 100%; height: 100%; }
+.tile-text .mark { width: 62%; height: auto; }
+
+/* Seed cards: two steps on the back, above the teller's words. */
+.reverse.has-steps { flex-direction: column; align-items: stretch; gap: 18px; }
+.steps { margin: 0; padding-left: 1.4em; font-size: 17px; line-height: 1.5; }
+.steps li + li { margin-top: 8px; }
+.steps li::marker { color: var(--green); font: 600 14px ui-monospace, 'Courier New', monospace; }
+.has-steps blockquote { font-size: clamp(22px, 3.2vw, 28px); }
+/* A card with steps has a tall back. Take the hidden face out of the layout so the front has no empty band under it. */
+.text-card .concealed { display: none; }
+html:not(.js) .text-card #card-back:target { display: flex; }
+html:not(.js) .text-card .faces:has(#card-back:target) .front { display: none; }
