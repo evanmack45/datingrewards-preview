@@ -1,8 +1,9 @@
 import { cards } from './cards.js';
-import { demonstration } from './demonstrations.js';
+import { cardArticle, collection, icon, moreKeeps } from './views.js';
 
 const reader = document.querySelector('#reader');
 const announcement = document.querySelector('#announcement');
+const more = document.querySelector('#more');
 const visitKey = 'keeps.seen.v1';
 let seen = new Set();
 try {
@@ -22,35 +23,11 @@ function activeCard() {
   return path === '/' ? cards[0] : cards.find(card => '/keeps/' + card.slug === path);
 }
 
-const icons = {
-  turn: '<path d="M4 7h10a4 4 0 0 1 0 8H9m-1-4-4-4 4-4"/>',
-  send: '<path d="M12 13V3m-4 4 4-4 4 4M6 11v8h12v-8"/>',
-  next: '<path d="M3 12h16m-6-6 6 6-6 6"/>'
-};
-function icon(name) {
-  return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
-}
-
 function drawCard(card) {
   seen.add(card.slug);
   saveSeen();
   document.title = card.title + ' · Things I Got to Keep';
-  reader.innerHTML = `<article class="paper" aria-labelledby="card-title">
-    <div class="card-content">
-      <div class="card-top"><span class="context">${card.context}</span><span class="face-label"></span></div>
-      <h2 id="card-title" tabindex="-1">${card.title}</h2>
-      <div class="faces">
-        <div class="front"><p class="intro">${card.intro}</p>${demonstration(card)}</div>
-        <div class="reverse"><blockquote>“${card.reverse}”</blockquote></div>
-      </div>
-    </div>
-    <div class="controls">
-      <button class="primary" data-action="turn">${icon('turn')}<span></span></button>
-      <button data-action="${navigator.share ? 'share' : 'copy-link'}">${icon('send')} <span>${navigator.share ? 'Share card' : 'Copy link'}</span></button>
-      <button data-action="next">Another card ${icon('next')}</button>
-    </div>
-    <footer><span>${card.source}</span><span class="index">${seen.size} of ${cards.length} seen</span></footer>
-    </article>`;
+  reader.innerHTML = cardArticle(card, { share: Boolean(navigator.share), seen: seen.size + ' of ' + cards.length + ' seen' });
   setFace(history.state?.reverse === true);
 }
 
@@ -70,6 +47,7 @@ function render(focusHeading = false) {
   closeManualCopy();
   reader.querySelector('audio')?.pause();
   const card = activeCard();
+  more.innerHTML = card ? moreKeeps(cards, card) : '';
   if (card) drawCard(card);
   else if (pagePath() === '/leave-a-card') {
     document.title = 'Write your own · Things I Got to Keep';
@@ -82,13 +60,15 @@ function render(focusHeading = false) {
       <div class="prompt-actions"><button class="primary" data-action="copy-words" disabled>Copy my words</button>
       <button data-action="return">${icon('turn')} Back to the cards</button></div>
       <p class="copy-status" role="status"></p></section>`;
-  } else {
+  } else if (pagePath() === '/collection') {
     document.title = 'The collection · Things I Got to Keep';
-    reader.innerHTML = `<section class="paper ending"><h2 tabindex="-1">You’ve seen all three cards</h2>
-      <div class="controls"><button class="primary" data-action="restart">${icon('turn')} Read them again</button>
-      <a href="/leave-a-card">Write your own</a></div></section>`;
+    const finished = history.state?.finished === true;
+    reader.innerHTML = collection(cards, finished ? 'You’ve seen all three cards' : 'The collection',
+      `<div class="controls">${finished ? `<button class="primary" data-action="restart">${icon('turn')} Read them again</button>` : ''}
+      <a href="/leave-a-card">Write your own</a></div>`);
   }
-  if (focusHeading) reader.querySelector('h2').focus();
+  // Any other path keeps the server's not-found page as written.
+  if (focusHeading) reader.querySelector('h2')?.focus();
 }
 
 function navigate(path, state = {}) {
@@ -190,7 +170,8 @@ document.addEventListener('click', event => {
   } else if (action === 'next') {
     const remaining = cards.filter(card => !seen.has(card.slug));
     const next = remaining[Math.floor(Math.random() * remaining.length)];
-    navigate(next ? '/keeps/' + next.slug : '/collection');
+    if (next) navigate('/keeps/' + next.slug);
+    else navigate('/collection', { finished: true });
   } else if (action === 'restart') {
     seen.clear();
     navigate('/');

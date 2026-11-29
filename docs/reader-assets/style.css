@@ -14,19 +14,18 @@ body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% 
 button, textarea, input, .controls a, .write-link { font: 500 14px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; }
 button, a { color: var(--green); }
 a { text-decoration-thickness: 1px; text-underline-offset: 4px; }
-button, .controls a { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 44px; border: 0; background: transparent; padding: 9px 10px; cursor: pointer; text-decoration: none; }
+button, .controls a { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 48px; border: 0; background: transparent; padding: 9px 10px; cursor: pointer; text-decoration: none; }
 button:hover, .controls a:hover { background: #eaece0; }
 :focus-visible { outline: 3px solid #987525; outline-offset: 3px; }
 h2[tabindex]:focus { outline: none; }
 .mast { max-width: 914px; margin: 0 auto; min-height: 62px; display: flex; justify-content: flex-end; align-items: center; border-bottom: 1px solid #afafa0; }
-.write-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; gap: 10px; }
+.write-link { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; gap: 10px; }
 .write-link { font-size: 13px; }
 .write-link:hover { text-decoration: underline; }
 main { max-width: 652px; margin: 0 auto; padding: 0 16px 50px; }
 .heading { margin: 40px 0 28px; text-align: center; }
 h1, h2, p, figure, blockquote { margin: 0; }
 h1 { font-size: clamp(40px, 6vw, 64px); letter-spacing: -.055em; font-weight: 400; line-height: 1.06; }
-h1 em { color: var(--green); font-weight: 400; }
 .heading p { font-size: 17px; line-height: 1.5; margin: 10px auto 0; color: #41483e; }
 .paper { background: var(--paper); border: 1px solid #bdbdaf; padding: 25px 28px 18px; box-shadow: 3px 4px 0 #d9d8cb, 0 12px 34px #49462908; }
 .card-top, footer { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -34,8 +33,8 @@ h1 em { color: var(--green); font-weight: 400; }
 .context { color: var(--green); white-space: pre-wrap; }
 .face-label, .index { color: var(--muted); }
 h2 { font-size: clamp(31px, 4vw, 40px); font-weight: 400; letter-spacing: -.04em; line-height: 1.12; margin: 14px 0 10px; }
-.card-content { display: flex; flex-direction: column; min-block-size: 26rem; }
-.faces { display: grid; flex: 1; }
+.card-content { display: flex; flex-direction: column; }
+.faces { display: grid; }
 .front, .reverse { grid-area: 1 / 1; min-width: 0; }
 .concealed { visibility: hidden; pointer-events: none; }
 .intro { font-size: 19px; line-height: 1.42; margin-bottom: 17px; }
@@ -47,9 +46,8 @@ figcaption { margin-top: 8px; }
 figcaption b, .recording b { display: block; color: var(--green); }
 .ticket, .recording { border-top: 1px solid var(--line); padding-top: 16px; }
 .ticket img { aspect-ratio: 2.5; }
-.recording { padding-bottom: 12px; }
 audio { display: block; width: 100%; margin: 8px 0 16px; }
-.reverse { display: flex; align-items: center; border-top: 1px solid var(--line); padding: 30px 6px; }
+.reverse { display: flex; align-items: center; border-top: 1px solid var(--line); padding: 10px 6px; }
 blockquote { font-size: clamp(25px, 4vw, 35px); line-height: 1.32; letter-spacing: -.025em; }
 .controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); margin-top: 18px; padding-top: 14px; }
 .controls button:last-of-type:not(:first-child) { margin-left: auto; }
@@ -82,7 +80,6 @@ h1 a { color: inherit; text-decoration: none; }
   .paper { padding: 19px 16px 15px; }
   .intro { font-size: 18px; }
   .stills { gap: 10px; }
-  .card-content { min-block-size: 24rem; }
   figcaption { font-size: 13px; }
   .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 0; }
   .controls .primary { grid-column: 1 / -1; }
@@ -95,12 +92,36 @@ h1 a { color: inherit; text-decoration: none; }
   .heading { margin: 22px 0 19px; }
   h1 { font-size: 53px; }
   .paper { padding-top: 19px; }
-  .card-content { min-block-size: 24.5rem; }
   .stills img { aspect-ratio: 1.85; object-fit: cover; }
 }
 
-.readable details { border-top: 1px solid var(--line); margin-top: 16px; }
-.readable summary { color: var(--green); cursor: pointer; min-height: 44px; padding: 12px 0; }
-.readable blockquote { padding-bottom: 10px; }
-.readable nav { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
-.readable li { margin-block: 8px; line-height: 1.5; }
+
+/* Collection: a responsive grid of small paper cards (the auto-fill/minmax "RAM" pattern). */
+.collection > h2 { text-align: center; margin: 0 0 18px; }
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); }
+.tile { display: flex; height: 100%; color: var(--ink); text-decoration: none; flex-direction: column; gap: 6px; background: var(--paper); border: 1px solid #bdbdaf; padding: 10px 10px 12px; box-shadow: 3px 4px 0 #d9d8cb; transition: transform .15s; }
+.tile:hover { transform: translateY(-2px); }
+.tile-art { display: grid; place-items: center; aspect-ratio: 3 / 2; overflow: hidden; background: #f3f1e6; border: 1px solid var(--line); color: var(--green); }
+.tile-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile-art .wave { width: 62%; }
+.tile .context { font-size: 12px; letter-spacing: .08em; white-space: nowrap; }
+.tile h3 { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -.03em; line-height: 1.15; }
+.tile:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.tile-source { margin-top: auto; font-size: 12px; font-style: italic; color: var(--muted); line-height: 1.4; }
+.collection .controls { justify-content: center; }
+.collection .controls a { min-height: 48px; grid-column: 1 / -1; }
+@media (max-width: 550px) { .tiles { grid-template-columns: 1fr 1fr; gap: 10px; } .tile h3 { font-size: 19px; } }
+@media (max-width: 340px) { .tiles { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .tile { transition: none; } .tile:hover { transform: none; } }
+
+/* Without JavaScript the server-written card stays readable: both faces show, the buttons hide. */
+html:not(.js) .controls button, html:not(.js) .face-label { display: none; }
+html:not(.js) .front, html:not(.js) .reverse { grid-area: auto; }
+html:not(.js) .concealed { visibility: visible; }
+.prompt ol { margin: 14px 0; padding-left: 22px; line-height: 1.5; font-size: 18px; }
+
+/* More keeps: the other cards under the one being read. */
+.more { margin-top: 64px; border-top: 1px solid #afafa0; padding-top: 22px; }
+.more h2 { font-size: 26px; margin: 0 0 16px; text-align: center; }
+.more .tile h3 { font-size: 20px; }
+@media (max-width: 550px) { .more { margin-top: 44px; } .more .write-tile { grid-column: 1 / -1; } .more .write-tile .tile-art { aspect-ratio: 5 / 1; } .more .write-tile .wave { width: auto; height: 80%; } }

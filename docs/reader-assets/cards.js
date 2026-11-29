@@ -2,7 +2,7 @@ export const cards = [
   {
     slug: 'pistachio',
     title: 'The pistachio trick',
-    context: 'One date  /  St. Louis',
+    context: 'One date / St. Louis',
     intro: '“He could open a pistachio with half of another pistachio.”',
     reverse: 'I’ve forgotten his surname. I do this at Christmas and my nieces think it’s mine.',
     source: 'Illustrative story from the original concept',
