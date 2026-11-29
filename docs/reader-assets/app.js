@@ -209,8 +209,16 @@ reader.addEventListener('submit', async event => {
     initials: data.get('initials') || '', consent: form.consent.checked, website: data.get('website') || ''
   };
   const check = validateSubmission(body);
+  const consentError = form.querySelector('#consent-error');
+  consentError.textContent = '';
   if (!check.ok) {
-    status.textContent = check.errors.map(key => giveErrors[key] ?? 'Check the form.').join(' ');
+    // The consent error sits next to its checkbox, and focus goes there; anything else shows by Send.
+    const others = check.errors.filter(key => key !== 'consent');
+    status.textContent = others.map(key => giveErrors[key] ?? 'Check the form.').join(' ');
+    if (check.errors.includes('consent')) {
+      consentError.textContent = giveErrors.consent;
+      if (!others.length) form.consent.focus();
+    }
     return;
   }
   const button = form.querySelector('[type="submit"]');
