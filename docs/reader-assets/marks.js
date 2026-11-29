@@ -36,8 +36,8 @@ export const markPaths = {
   'the-marked-envelope': ['M30 7h60v27H30z', 'M30 7l30 17 30-17', 'M74 28a5 4 0 1 0 10 0a5 4 0 1 0-10 0'],
   // A paper receipt held by a binder clip.
   'the-weeks-clip': ['M44 15h32v19l-4 3-4-3-4 3-4-3-4 3-4-3-4 3-4-3z', 'M50 10h20v7H50z', 'M52 10l4-7h8l4 7', 'M50 24h20M50 30h14'],
-  // A finger pressed into the soil of a pot.
-  'the-finger-test': ['M40 21h40', 'M43 21l4 15h26l4-15', 'M62 2v17a4 4 0 0 0 8 0V2', 'M51 21c0-6 2-9 6-11', 'M52 14c-5 0-8-3-9-8 5 0 8 3 9 8z'],
+  // A pointing hand pressing one finger into the mix of a pot: pad and nail at the tip, the other fingers curled above.
+  'the-finger-test': ['M34 29h22M67 29h19', 'M37 29l4 8h40l4-8', 'M57 13v18a4.5 4.5 0 0 0 9 0V19', 'M57 13c0-6 4-9 9-9h11c4 0 6 2 6 4.5S81 13 77 13h-3', 'M74 13c4 0 6 1.5 6 3.5S78 20 74 20h-8', 'M59.5 24.5c0 2.5 1 3.5 2.5 3.5s2.5-1 2.5-3.5', 'M43 28c-1-4 1-7 5-8 1 4-1 7-5 8z'],
   // A broad leaf, and the cloth's wipe beside it.
   'dust-the-leaves': ['M26 31C36 9 66 6 82 10c-6 18-36 27-56 21z', 'M26 31L78 12', 'M88 21q7 3 14 0M90 28q7 3 14 0'],
   // The back of the car ahead, its tyres on the road.
