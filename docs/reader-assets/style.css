@@ -18,7 +18,7 @@ button, .controls a { display: inline-flex; justify-content: center; align-items
 button:hover, .controls a:hover { background: #eaece0; }
 :focus-visible { outline: 3px solid #987525; outline-offset: 3px; }
 h2[tabindex]:focus { outline: none; }
-.mast { max-width: 914px; margin: 0 auto; min-height: 62px; display: flex; justify-content: flex-end; align-items: center; border-bottom: 1px solid #afafa0; }
+.mast { max-width: 914px; margin: 0 auto; min-height: 62px; display: flex; justify-content: flex-end; align-items: center; gap: 22px; border-bottom: 1px solid #afafa0; }
 .write-link { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; gap: 10px; }
 .write-link { font-size: 13px; }
 .write-link:hover { text-decoration: underline; }
@@ -139,7 +139,6 @@ html:not(.js) .faces:has(#card-back:target) .front { visibility: hidden; }
 
 /* Example label and text-only cards */
 .card-meta, .tile-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.badge { font: 600 12px/1 ui-monospace, 'Courier New', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border: 1px solid #a9ab9c; border-radius: 3px; padding: 4px 6px 3px; white-space: nowrap; }
 .text-card .intro { font-size: clamp(22px, 3vw, 27px); line-height: 1.38; letter-spacing: -.01em; margin-bottom: 18px; }
 .textmark { border-top: 1px solid var(--line); padding: 18px 0 4px; color: var(--green); display: flex; justify-content: center; }
 .textmark .mark { width: 156px; height: 31px; }
@@ -173,3 +172,31 @@ html:not(.js) .text-card .faces:has(#card-back:target) .front { display: none; }
 .give .field-error { margin: 4px 0 0 34px; min-height: 1.4em; color: #8a2a1c; font: 15px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; }
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .button-link { display: inline-flex; align-items: center; min-height: 48px; padding: 9px 14px; background: var(--green); color: var(--paper); text-decoration: none; font: 500 14px/1.4 -apple-system, sans-serif; }
+
+/* Regulars review fixes (11/29) */
+/* Fixed controls: the card box is at least as tall as the tallest card at this width (measured by app.js), capped at the
+   space below the heading. Its buttons sit at the bottom, and stick to the screen's bottom edge when a card runs longer. */
+html.js #reader > article.paper { display: flex; flex-direction: column; padding-bottom: 0;
+  min-height: min(calc(100svh - var(--reader-top, 200px)), var(--card-tallest, 0px)); }
+html.js #reader > article.paper .card-content { flex: 1 0 auto; }
+html.js #reader > article.paper .card-foot { position: sticky; bottom: 0; background: var(--paper); padding-bottom: 18px; }
+@media (max-width: 550px) { html.js #reader > article.paper .card-foot { padding-bottom: 15px; } }
+.sizer { position: absolute; left: -10000px; top: 0; visibility: hidden; pointer-events: none; }
+.sizer > .paper { display: flex; flex-direction: column; padding-bottom: 0; }
+.sizer .card-foot { padding-bottom: 18px; }
+html.js .faces { cursor: pointer; }
+.share-status { margin: 10px 0 0; color: var(--green); font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; overflow-wrap: anywhere; }
+.share-status:empty { display: none; }
+.share-status a { font-weight: 600; }
+.all-link { margin: 18px 0 0; text-align: center; font: 500 15px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; }
+.all-link a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 10px; }
+/* Audio: one plain play/pause button instead of the browser's grey player. Without JavaScript the native player shows. */
+html.js .recording audio { display: none; }
+html:not(.js) .recording .play { display: none; }
+.play { gap: 10px; margin: 8px 0 10px; padding: 9px 16px 9px 12px; border: 1.5px solid var(--green); border-radius: 999px; background: var(--paper); }
+.play svg { width: 18px; height: 18px; }
+.play.playing { background: var(--green); color: var(--paper); }
+.play-time { font: 600 13px/1 ui-monospace, 'Courier New', monospace; color: inherit; opacity: .8; }
+/* Writing page: both buttons weigh the same; the draft line is quiet. */
+.prompt-actions .primary { min-width: 10.5em; }
+.draft-note { margin: 4px 0 0; color: var(--muted); font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; }

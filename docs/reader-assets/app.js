@@ -1,5 +1,6 @@
 import { cards } from './cards.js';
-import { cardArticle, collection, giveCardForm, giveCardThanks, icon, moreKeeps, siteNoteHtml } from './views.js';
+import { cardArticle, collection, giveCardForm, giveCardThanks, icon, moreKeeps, notFound, prompts, siteNoteHtml } from './views.js';
+import { pauseIcon, playIcon } from './demonstrations.js';
 import { submitEndpoint } from './config.js';
 import { validateSubmission } from './validate.js';
 
@@ -7,6 +8,8 @@ const reader = document.querySelector('#reader');
 const announcement = document.querySelector('#announcement');
 const more = document.querySelector('#more');
 const visitKey = 'keeps.seen.v1';
+// The writing page keeps an unsent draft on this device only (localStorage), so a click away, Back or a reload loses nothing.
+const draftKey = 'keeps.draft.v1';
 let seen = new Set();
 try {
   const stored = JSON.parse(sessionStorage.getItem(visitKey) || '[]');
@@ -31,7 +34,50 @@ function drawCard(card) {
   document.title = card.title + ' · Things I Got to Keep';
   reader.innerHTML = cardArticle(card, { share: Boolean(navigator.share), seen: seen.size + ' of ' + cards.length + ' seen' });
   setFace(history.state?.reverse === true);
+  wireAudio();
 }
+
+// Audio: a play/pause button drives the hidden <audio>. No progress bar, so nothing looks half played before you start.
+function wireAudio() {
+  const audio = reader.querySelector('.recording audio');
+  const button = reader.querySelector('.recording .play');
+  if (!audio || !button) return;
+  const time = seconds => '0:' + String(Math.max(0, Math.round(seconds))).padStart(2, '0');
+  const total = () => (Number.isFinite(audio.duration) ? audio.duration : 11);
+  const sync = () => {
+    const playing = !audio.paused && !audio.ended;
+    button.querySelector('svg').outerHTML = playing ? pauseIcon : playIcon;
+    button.querySelector('.play-label').textContent = playing ? 'Pause' : (audio.currentTime > 0 && !audio.ended ? 'Resume' : 'Play');
+    button.setAttribute('aria-label', (playing ? 'Pause' : 'Play') + ' the recording, ' + Math.round(total()) + ' seconds');
+    button.classList.toggle('playing', playing);
+    button.querySelector('.play-time').textContent = time(audio.ended ? total() : total() - audio.currentTime);
+  };
+  for (const name of ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata']) audio.addEventListener(name, sync);
+  audio.addEventListener('ended', () => { audio.currentTime = 0; });
+}
+
+// Every card is drawn into the same box. Its minimum height is the tallest card at this width, capped at what fits
+// below the heading, so "Turn card over" and "Another card" sit in the same spot on every card and both faces.
+function sizeCards() {
+  const top = reader.getBoundingClientRect().top + scrollY;
+  document.documentElement.style.setProperty('--reader-top', Math.round(top) + 'px');
+  const sizer = document.createElement('div');
+  sizer.className = 'sizer';
+  sizer.style.width = reader.clientWidth + 'px';
+  document.body.append(sizer);
+  let tallest = 0;
+  for (const card of cards) {
+    sizer.innerHTML = cardArticle(card, { seen: '23 of 23 seen' });
+    const article = sizer.firstElementChild;
+    tallest = Math.max(tallest, article.offsetHeight);
+    for (const [selector, concealed] of [['.front', true], ['.reverse', false]]) article.querySelector(selector).classList.toggle('concealed', concealed);
+    tallest = Math.max(tallest, article.offsetHeight);
+  }
+  sizer.remove();
+  document.documentElement.style.setProperty('--card-tallest', tallest + 'px');
+}
+let sizeTimer;
+addEventListener('resize', () => { clearTimeout(sizeTimer); sizeTimer = setTimeout(sizeCards, 150); });
 
 function setFace(reverse) {
   for (const [selector, concealed] of [['.front', reverse], ['.reverse', !reverse]]) {
@@ -49,33 +95,45 @@ function render(focusHeading = false) {
   closeManualCopy();
   reader.querySelector('audio')?.pause();
   const card = activeCard();
-  more.innerHTML = card ? moreKeeps(cards, card) : '';
+  // Draw the card first so it counts as seen; then More keeps offers cards not yet read.
   if (card) drawCard(card);
-  else if (pagePath() === '/leave-a-card') {
+  more.innerHTML = card ? moreKeeps(cards, card, 2, seen) : '';
+  if (card) {
+    if (focusHeading) reader.querySelector('h2')?.focus({ preventScroll: true });
+    return;
+  }
+  if (pagePath() === '/leave-a-card') {
     document.title = 'Write your own · Things I Got to Keep';
     if (submitEndpoint) reader.innerHTML = giveCardForm();
     else reader.innerHTML = `<section class="paper prompt"><h2 tabindex="-1">Write your own</h2>
-      <label for="habit">What do you still do because somebody you dated showed you how?</label>
+      <label for="habit">${prompts[0]}</label>
       <textarea autocomplete="off" spellcheck="false" autocorrect="off" id="habit" rows="3"></textarea>
-      <label for="moment">When did you last catch yourself doing it?</label>
+      <label for="moment">${prompts[1]}</label>
       <textarea autocomplete="off" spellcheck="false" autocorrect="off" id="moment" rows="3"></textarea>
       <div class="prompt-actions"><button class="primary" data-action="copy-words" disabled>Copy my words</button>
       <button data-action="return">${icon('turn')} Back to the cards</button></div>
-      <p class="copy-status" role="status"></p></section>`;
+      <p class="copy-status" role="status"></p>
+      <p class="draft-note">Your draft stays on this device.</p></section>`;
+    restoreDraft();
   } else if (pagePath() === '/collection') {
     document.title = 'The collection · Things I Got to Keep';
     const finished = history.state?.finished === true;
     reader.innerHTML = collection(cards, finished ? 'You’ve seen every card' : 'The collection',
       `<div class="controls">${finished ? `<button class="primary" data-action="restart">${icon('turn')} Read them again</button>` : ''}
       <a href="/leave-a-card">Write your own</a></div>${siteNoteHtml}`);
+  } else {
+    // Any other address: draw the not-found list, so Back onto a mistyped link never leaves the last card on screen.
+    document.title = 'Card not found · Things I Got to Keep';
+    reader.innerHTML = notFound(cards);
   }
-  // Any other path keeps the server's not-found page as written.
-  if (focusHeading) reader.querySelector('h2')?.focus();
+  if (focusHeading) reader.querySelector('h2')?.focus({ preventScroll: true });
 }
 
 function navigate(path, state = {}) {
   history.pushState(state, '', path);
   render(true);
+  // A new card opens at its top, not wherever the last page was scrolled to.
+  scrollTo({ top: 0 });
 }
 
 function closeManualCopy() {
@@ -101,11 +159,39 @@ function showManualCopy(text, label) {
   field.select();
 }
 
+function draftFields() {
+  return ['habit', 'moment'].map(id => reader.querySelector('.prompt #' + id)).filter(Boolean);
+}
+function hasDraft() {
+  return draftFields().some(field => field.value.trim());
+}
+/** What "Copy my words" puts on the clipboard: each question, then the answer under it. */
 function draftText() {
-  return [...reader.querySelectorAll('.prompt textarea')]
-    .map(field => field.value)
-    .filter(value => value.trim())
+  return draftFields()
+    .map((field, i) => field.value.trim() ? prompts[i] + '\n' + field.value.trim() : '')
+    .filter(Boolean)
     .join('\n\n');
+}
+function saveDraft() {
+  const [habit, moment] = draftFields().map(field => field.value);
+  try {
+    if ((habit || '').trim() || (moment || '').trim()) localStorage.setItem(draftKey, JSON.stringify({ habit, moment }));
+    else localStorage.removeItem(draftKey);
+  } catch { /* Storage blocked: the leave warning still protects the draft. */ }
+}
+function restoreDraft() {
+  let draft = null;
+  try { draft = JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch { /* No saved draft. */ }
+  if (draft && typeof draft === 'object') {
+    const [habit, moment] = draftFields();
+    if (habit && typeof draft.habit === 'string') habit.value = draft.habit;
+    if (moment && typeof draft.moment === 'string') moment.value = draft.moment;
+  }
+  const copy = reader.querySelector('[data-action="copy-words"]');
+  if (copy) copy.disabled = !hasDraft();
+}
+function forgetDraft() {
+  try { localStorage.removeItem(draftKey); } catch { /* Nothing saved. */ }
 }
 
 async function copyText(button, text, label) {
@@ -118,13 +204,24 @@ async function copyText(button, text, label) {
   }
   if (!button.isConnected) return;
   if (button.dataset.action === 'copy-words') {
-    reader.querySelector('.copy-status').textContent = 'Your words were copied.';
+    reader.querySelector('.copy-status').textContent = 'Copied to your clipboard, questions included. Paste it anywhere to keep it.';
   } else {
-    button.setAttribute('aria-label', 'Copy link');
-    const caption = button.querySelector('span');
-    caption.textContent = 'Link copied.';
-    announce('Link copied.');
-    setTimeout(() => { caption.textContent = 'Copy link'; }, 1800);
+    const card = activeCard();
+    // On the home page the address bar shows "/", so name the card whose link this is.
+    shareStatus(pagePath() === '/' ? `Link to “${card.title}” copied: ` : 'Link copied: ', text);
+  }
+}
+
+/** Visible feedback under the card's buttons, with the actual link written out. */
+function shareStatus(message, url = '') {
+  const status = reader.querySelector('.share-status');
+  if (!status) return;
+  status.textContent = message;
+  if (url) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.textContent = url.replace(/^https?:\/\//, '');
+    status.append(link);
   }
 }
 
@@ -135,20 +232,44 @@ async function shareCard(button) {
     await copyText(button, url, 'Copy this link');
     return;
   }
+  shareStatus('Opening your share menu for ', url);
   try {
     await navigator.share({ title: card.title, url });
+    if (button.isConnected) shareStatus('Shared: ', url);
   } catch (error) {
-    if (error.name === 'AbortError' || !button.isConnected) return;
+    if (!button.isConnected) return;
+    if (error.name === 'AbortError') { shareStatus('Share cancelled. The link is ', url); return; }
     button.dataset.action = 'copy-link';
     button.querySelector('span').textContent = 'Copy link';
-    announce('Sharing is unavailable. Use Copy link.');
+    shareStatus('Your browser couldn’t open its share menu, so this button copies the link now. The link is ', url);
   }
 }
 
 reader.addEventListener('input', event => {
   if (!event.target.matches('.prompt textarea')) return;
-  reader.querySelector('[data-action="copy-words"]').disabled = !draftText();
+  reader.querySelector('[data-action="copy-words"]').disabled = !hasDraft();
   reader.querySelector('.copy-status').textContent = '';
+  saveDraft();
+});
+
+function turnCard() {
+  if (!activeCard()) return;
+  const reverse = !history.state?.reverse;
+  history.replaceState({ ...history.state, reverse }, '');
+  setFace(reverse);
+  announce(activeCard().title + (reverse ? ', back.' : ', front.'));
+}
+
+// Left and right arrows step through the cards in collection order.
+document.addEventListener('keydown', event => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target.closest?.('input, textarea, select, audio, [contenteditable]') || document.querySelector('dialog[open]')) return;
+  const card = activeCard();
+  if (!card) return;
+  const at = cards.indexOf(card);
+  const next = cards[(at + (event.key === 'ArrowRight' ? 1 : -1) + cards.length) % cards.length];
+  event.preventDefault();
+  navigate('/keeps/' + next.slug);
 });
 
 document.addEventListener('click', event => {
@@ -161,10 +282,14 @@ document.addEventListener('click', event => {
   const button = event.target.closest('button');
   const action = button?.dataset.action;
   if (action === 'turn') {
-    const reverse = !history.state?.reverse;
-    history.replaceState({ ...history.state, reverse }, '');
-    setFace(reverse);
-    announce(activeCard().title + (reverse ? ', back.' : ', front.'));
+    turnCard();
+  } else if (action === 'play') {
+    const audio = reader.querySelector('.recording audio');
+    if (audio.paused) void audio.play().catch(() => {}); else audio.pause();
+  } else if (!button && event.target.closest('#reader .faces') && !event.target.closest('a, audio, input, textarea')
+    && !getSelection()?.toString()) {
+    // Tapping the card face or its photo turns it over, same as the button.
+    turnCard();
   } else if (action === 'share' || action === 'copy-link') {
     void shareCard(button);
   } else if (action === 'copy-words') {
@@ -230,6 +355,7 @@ reader.addEventListener('submit', async event => {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.ok) throw new Error(result.error || String(response.status));
+    forgetDraft();
     reader.innerHTML = giveCardThanks();
     reader.querySelector('h2').focus();
   } catch (error) {
@@ -240,15 +366,13 @@ reader.addEventListener('submit', async event => {
   }
 });
 
-window.addEventListener('popstate', () => render(true));
-function clearDraft() {
-  closeManualCopy();
-  const prompt = reader.querySelector('.prompt');
-  if (!prompt) return;
-  prompt.querySelectorAll('textarea').forEach(field => { field.value = ''; });
-  prompt.querySelector('[data-action="copy-words"]').disabled = true;
-  prompt.querySelector('.copy-status').textContent = '';
-}
-window.addEventListener('pagehide', clearDraft);
-window.addEventListener('pageshow', clearDraft);
+window.addEventListener('popstate', () => { render(true); scrollTo({ top: 0 }); });
+// Warn before closing or reloading the tab while the writing page holds words that were not sent.
+window.addEventListener('beforeunload', event => {
+  if (!hasDraft()) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
 render();
+sizeCards();
+document.fonts?.ready.then(sizeCards);
