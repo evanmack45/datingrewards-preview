@@ -1,4 +1,5 @@
 import { demonstration, textMark } from './demonstrations.js';
+import { marks } from './marks.js';
 
 // Markup shared by the server render (site.ts) and the browser reader (app.js).
 export const escape = value => String(value).replace(/[&<>"']/g, ch => ({
@@ -15,6 +16,7 @@ const wave = '<svg class="wave" aria-hidden="true" viewBox="0 0 120 40" fill="no
 function tileArt(card) {
   if (card.image) return `<img src="/media/${escape(card.image)}" alt="" loading="lazy" decoding="async">`;
   if (card.media === 'audio') return wave;
+  if (marks[card.slug]) return marks[card.slug];
   return `<span class="tile-text">${textMark}</span>`;
 }
 

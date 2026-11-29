@@ -1,8 +1,10 @@
 // A small drawn mark for cards told in words only (media "text" or none).
 export const textMark = '<svg class="mark" aria-hidden="true" viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 12h36M76 12h36"/><path d="M60 3v18M52 6.5l16 11M68 6.5l-16 11"/></svg>';
 
+import { marks } from './marks.js';
+
 export function demonstration(card) {
-  if (!card.media || card.media === 'text') return `<div class="textmark">${textMark}</div>`;
+  if (!card.media || card.media === 'text') return `<div class="textmark">${marks[card.slug] ?? textMark}</div>`;
   if (card.slug === 'pistachio') return `<div class="stills">
     <figure><img src="/media/pistachio-0.webp" alt="Slide the thin edge of an empty half shell into the split of the pistachio.">
       <figcaption><b>Slip it in.</b></figcaption></figure>
