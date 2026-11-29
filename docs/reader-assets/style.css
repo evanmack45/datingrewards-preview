@@ -121,6 +121,7 @@ html:not(.js) .controls button, html:not(.js) .face-label { display: none; }
 .controls .nojs-turn, .controls .nojs-front, html:not(.js) .paper:has(#card-back:target) .controls .nojs-turn { display: none; }
 html:not(.js) .controls .nojs-turn, html:not(.js) .paper:has(#card-back:target) .controls .nojs-front { display: inline-flex; }
 .controls a svg { width: 17px; height: 17px; flex: none; }
+.controls a.primary { background: var(--green); color: var(--paper); padding-inline: 14px; }
 .controls a.primary:hover { background: #163b28; }
 html:not(.js) #card-back:target { visibility: visible; pointer-events: auto; }
 html:not(.js) .faces:has(#card-back:target) .front { visibility: hidden; }
