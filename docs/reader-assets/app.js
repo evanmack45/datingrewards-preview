@@ -1,5 +1,7 @@
 import { cards } from './cards.js';
-import { cardArticle, collection, icon, moreKeeps, siteNoteHtml } from './views.js';
+import { cardArticle, collection, giveCardForm, giveCardThanks, icon, moreKeeps, siteNoteHtml } from './views.js';
+import { submitEndpoint } from './config.js';
+import { validateSubmission } from './validate.js';
 
 const reader = document.querySelector('#reader');
 const announcement = document.querySelector('#announcement');
@@ -51,7 +53,8 @@ function render(focusHeading = false) {
   if (card) drawCard(card);
   else if (pagePath() === '/leave-a-card') {
     document.title = 'Write your own · Things I Got to Keep';
-    reader.innerHTML = `<section class="paper prompt"><h2 tabindex="-1">Write your own</h2>
+    if (submitEndpoint) reader.innerHTML = giveCardForm();
+    else reader.innerHTML = `<section class="paper prompt"><h2 tabindex="-1">Write your own</h2>
       <label for="habit">What do you still do because somebody you dated showed you how?</label>
       <textarea autocomplete="off" spellcheck="false" autocorrect="off" id="habit" rows="3"></textarea>
       <label for="moment">When did you last catch yourself doing it?</label>
@@ -177,6 +180,55 @@ document.addEventListener('click', event => {
   } else if (action === 'return') {
     if (history.state?.from) history.back();
     else navigate('/');
+  }
+});
+
+const giveErrors = {
+  habit: 'Write at least a sentence in the first box.',
+  moment: 'The second box is too long.',
+  initials: 'Initials can be up to 4 letters.',
+  consent: 'Tick the box so we can publish it.',
+  credit: 'Choose how to credit you.'
+};
+
+reader.addEventListener('change', event => {
+  if (event.target.name !== 'credit') return;
+  const initials = reader.querySelector('#initials');
+  initials.disabled = event.target.value !== 'initials';
+  if (!initials.disabled) initials.focus();
+});
+
+reader.addEventListener('submit', async event => {
+  const form = event.target.closest('form.give');
+  if (!form) return;
+  event.preventDefault();
+  const status = form.querySelector('.copy-status');
+  const data = new FormData(form);
+  const body = {
+    habit: data.get('habit') || '', moment: data.get('moment') || '', credit: data.get('credit'),
+    initials: data.get('initials') || '', consent: form.consent.checked, website: data.get('website') || ''
+  };
+  const check = validateSubmission(body);
+  if (!check.ok) {
+    status.textContent = check.errors.map(key => giveErrors[key] ?? 'Check the form.').join(' ');
+    return;
+  }
+  const button = form.querySelector('[type="submit"]');
+  button.disabled = true;
+  status.textContent = 'Sending…';
+  try {
+    const response = await fetch(submitEndpoint, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.ok) throw new Error(result.error || String(response.status));
+    reader.innerHTML = giveCardThanks();
+    reader.querySelector('h2').focus();
+  } catch (error) {
+    button.disabled = false;
+    status.textContent = error.message === 'rate'
+      ? 'That is a lot of cards at once. Try again in an hour.'
+      : 'It did not send. Your words are still here: try again, or copy them.';
   }
 });
 

@@ -94,3 +94,32 @@ export function moreKeeps(cards, current, count = 2) {
     <li class="write-tile"><a class="tile" href="/leave-a-card"><span class="tile-art">${pencil}</span>
     <span class="context">Your turn</span><h3>Write your own</h3></a></li></ul>${siteNoteHtml}</section>`;
 }
+
+const prompts = ['What do you still do because somebody you dated showed you how?', 'When did you last catch yourself doing it?'];
+
+/** The give-a-card form, used only when a submit endpoint is configured. */
+export function giveCardForm() {
+  return `<form class="paper prompt give" novalidate>
+    <h2 tabindex="-1">Write your own</h2>
+    <p class="notice">We read every card before it goes up. Leave out names.</p>
+    <label for="habit">${prompts[0]}</label>
+    <textarea id="habit" name="habit" rows="3" minlength="10" maxlength="1000" required autocomplete="off"></textarea>
+    <label for="moment">${prompts[1]}</label>
+    <textarea id="moment" name="moment" rows="3" maxlength="1000" autocomplete="off"></textarea>
+    <fieldset class="credit"><legend>Credit me as</legend>
+      <label class="choice"><input type="radio" name="credit" value="anonymous" checked> Anonymous</label>
+      <label class="choice"><input type="radio" name="credit" value="initials"> Initials</label>
+      <input id="initials" name="initials" maxlength="4" autocomplete="off" aria-label="Your initials, up to 4 letters" placeholder="J.R." disabled>
+    </fieldset>
+    <label class="choice consent"><input type="checkbox" name="consent" required> You can publish this, lightly edited.</label>
+    <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <div class="prompt-actions"><button class="primary" type="submit">Send for review</button>
+      <button type="button" data-action="copy-words">Copy my words</button></div>
+    <p class="copy-status" role="status"></p></form>`;
+}
+
+export function giveCardThanks() {
+  return `<section class="paper prompt"><h2 tabindex="-1">Thanks</h2>
+    <p class="notice">Your card is in the review queue. Nothing goes up until we have read it.</p>
+    <div class="prompt-actions"><a class="button-link" href="/">Back to the cards</a></div></section>`;
+}
