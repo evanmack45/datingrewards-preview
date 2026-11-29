@@ -125,3 +125,6 @@ html:not(.js) .concealed { visibility: visible; }
 .more h2 { font-size: 26px; margin: 0 0 16px; text-align: center; }
 .more .tile h3 { font-size: 20px; }
 @media (max-width: 550px) { .more { margin-top: 44px; } .more .write-tile { grid-column: 1 / -1; } .more .write-tile .tile-art { aspect-ratio: 5 / 1; } .more .write-tile .wave { width: auto; height: 80%; } }
+
+/* Site note: one quiet line under the collection and under More keeps. */
+.site-note { margin: 22px auto 0; max-width: 34em; text-align: center; color: var(--muted); font: italic 13px/1.5 Georgia, 'Times New Roman', serif; }

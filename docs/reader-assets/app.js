@@ -1,5 +1,5 @@
 import { cards } from './cards.js';
-import { cardArticle, collection, icon, moreKeeps } from './views.js';
+import { cardArticle, collection, icon, moreKeeps, siteNoteHtml } from './views.js';
 
 const reader = document.querySelector('#reader');
 const announcement = document.querySelector('#announcement');
@@ -64,7 +64,7 @@ function render(focusHeading = false) {
     const finished = history.state?.finished === true;
     reader.innerHTML = collection(cards, finished ? 'You’ve seen all three cards' : 'The collection',
       `<div class="controls">${finished ? `<button class="primary" data-action="restart">${icon('turn')} Read them again</button>` : ''}
-      <a href="/leave-a-card">Write your own</a></div>`);
+      <a href="/leave-a-card">Write your own</a></div>${siteNoteHtml}`);
   }
   // Any other path keeps the server's not-found page as written.
   if (focusHeading) reader.querySelector('h2')?.focus();

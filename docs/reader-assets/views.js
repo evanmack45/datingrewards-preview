@@ -5,6 +5,10 @@ export const escape = value => String(value).replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 })[ch]);
 
+/** Site note (Dash ruling 11/29 9:22 AM CT, Flare's sentence as written). Quiet, below the main content. */
+export const siteNote = 'Cards marked Example were written by us to show the idea. Real keeps are shared with permission.';
+export const siteNoteHtml = `<p class="site-note">${siteNote}</p>`;
+
 const wave = '<svg class="wave" aria-hidden="true" viewBox="0 0 120 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
   [6, 16, 26, 10, 30, 18, 8, 22, 12, 4, 4, 4].map((h, i) => `<path d="M${6 + i * 10} ${20 - h / 2}v${h}"/>`).join('') + '</svg>';
 
@@ -68,5 +72,5 @@ export function moreKeeps(cards, current) {
   return `<section class="more" aria-label="More keeps"><h2>More keeps</h2>
     <ul class="tiles">${others.map(tile).join('')}
     <li class="write-tile"><a class="tile" href="/leave-a-card"><span class="tile-art">${pencil}</span>
-    <span class="context">Your turn</span><h3>Write your own</h3></a></li></ul></section>`;
+    <span class="context">Your turn</span><h3>Write your own</h3></a></li></ul>${siteNoteHtml}</section>`;
 }
