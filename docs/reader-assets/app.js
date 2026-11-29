@@ -52,7 +52,6 @@ function render(focusHeading = false) {
   else if (pagePath() === '/leave-a-card') {
     document.title = 'Write your own · Things I Got to Keep';
     reader.innerHTML = `<section class="paper prompt"><h2 tabindex="-1">Write your own</h2>
-      <p class="notice">Write in either box, then choose “Copy my words” to keep a copy. This page clears when you leave.</p>
       <label for="habit">What do you still do because somebody you dated showed you how?</label>
       <textarea autocomplete="off" spellcheck="false" autocorrect="off" id="habit" rows="3"></textarea>
       <label for="moment">When did you last catch yourself doing it?</label>
