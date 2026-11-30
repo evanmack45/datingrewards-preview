@@ -203,4 +203,10 @@ html:not(.js) .recording .play { display: none; }
 
 /* For-sale line: one small link at the very bottom of every page. */
 .site-foot { display: block; margin: 48px auto 0; padding: 18px 0 28px; text-align: center; color: var(--muted); font: 13px/1.5 Georgia, 'Times New Roman', serif; }
-.site-foot a { color: var(--muted); }
+.site-foot a {
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 4px 8px;
+}
