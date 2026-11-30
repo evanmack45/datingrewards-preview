@@ -210,3 +210,5 @@ html:not(.js) .recording .play { display: none; }
   min-height: 24px;
   padding: 4px 8px;
 }
+/* Write your own is short without JS: keep the for-sale footer out of its first screen, like every other page. */
+main:has(> #reader > .prompt) { min-height: 100vh; min-height: 100svh; }
