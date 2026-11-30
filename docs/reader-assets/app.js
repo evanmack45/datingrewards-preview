@@ -4,6 +4,9 @@ import { pauseIcon, playIcon } from './demonstrations.js';
 import { submitEndpoint } from './config.js';
 import { validateSubmission } from './validate.js';
 
+// Shared links always name the live site, in the slash form GitHub Pages serves without a redirect.
+const CANONICAL = 'https://datingrewards.com/';
+
 const reader = document.querySelector('#reader');
 const announcement = document.querySelector('#announcement');
 const more = document.querySelector('#more');
@@ -227,7 +230,7 @@ function shareStatus(message, url = '') {
 
 async function shareCard(button) {
   const card = activeCard();
-  const url = location.origin + '/keeps/' + card.slug;
+  const url = CANONICAL + 'keeps/' + card.slug + '/';
   if (button.dataset.action === 'copy-link') {
     await copyText(button, url, 'Copy this link');
     return;
