@@ -25,9 +25,9 @@ function tileArt(card) {
   return `<span class="tile-text">${textMark}</span>`;
 }
 
-// Example cards carry one quiet footer line instead of a badge; real cards show where they came from.
-const sourceText = card => card.label !== 'Example' ? card.source
-  : card.source === card.label ? exampleLine : exampleLine + ' ' + card.source;
+// Real cards show where they came from in the footer. Example cards say so under More keeps instead, below the first
+// screen (Shears' cut 11/30: the sticky footer holds only the buttons).
+const sourceText = card => card.label !== 'Example' ? card.source : card.source === card.label ? '' : card.source;
 const tileSource = card => card.source === card.label ? '' : card.source;
 
 /** Steps on the back: "Set the bowl. Put an empty bowl…" reads as a bold first sentence, then the rest. */
@@ -102,7 +102,7 @@ export function moreKeeps(cards, current, count = 2, seen = new Set()) {
     <ul class="tiles">${others.map(tile).join('')}
     <li class="write-tile"><a class="tile" href="/leave-a-card"><span class="tile-art">${pencil}</span>
     <span class="context">Your turn</span><h3>Write your own</h3></a></li></ul>
-    ${allCardsLink(cards)}${siteNoteHtml}</section>`;
+    ${allCardsLink(cards)}${current.label === 'Example' ? `<p class="site-note example-line">${exampleLine}</p>` : ''}${siteNoteHtml}</section>`;
 }
 
 /** The plain link to the full list, under More keeps on every card page. */

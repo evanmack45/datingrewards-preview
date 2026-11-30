@@ -19,5 +19,5 @@ export function demonstration(card) {
   // press play). Without JavaScript the native player shows instead, so the sound still plays.
   return `<div class="recording"><audio aria-label="A spoken line followed by ten seconds of room sound" controls preload="none" src="/media/room.mp3"></audio>
     <button type="button" class="play" data-action="play" aria-label="Play the recording, 11 seconds">${playIcon}<span class="play-label">Play</span><span class="play-time">0:11</span></button>
-    <p>One spoken line, then ten seconds of the room. The fan hums.</p></div>`;
+    <p>Then the fan hums.</p></div>`;
 }
